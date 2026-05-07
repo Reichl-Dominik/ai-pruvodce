@@ -1,5 +1,3 @@
-# ai-pruvodce
-
 # AI průvodce pro T-MAPY
 
 Materiály pro kolegy, kteří chtějí začít používat AI v každodenní práci.
