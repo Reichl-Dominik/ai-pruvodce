@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jak začít s AI za 15 minut</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f5f6fa;
+      color: #1a1a2e;
+      line-height: 1.7;
+    }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+      color: white;
+      padding: 60px 24px 50px;
+      text-align: center;
+    }
+    .hero .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 48px);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 18px;
+    }
+    .hero h1 span { color: #e94560; }
+    .hero p {
+      font-size: 18px;
+      opacity: 0.85;
+      max-width: 560px;
+      margin: 0 auto 32px;
+    }
+    .hero .time-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(233, 69, 96, 0.2);
+      border: 1px solid rgba(233, 69, 96, 0.5);
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    /* LAYOUT */
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* SECTION */
+    section {
+      padding: 48px 0 0;
+    }
+    section:last-of-type { padding-bottom: 60px; }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #e94560;
+      margin-bottom: 8px;
+    }
+    h2 {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #1a1a2e;
+    }
+    .section-intro {
+      font-size: 16px;
+      color: #555;
+      margin-bottom: 28px;
+    }
+
+    /* MYTH BUSTERS */
+    .myth-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+    .myth-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid #e8e8f0;
+    }
+    .myth-card .label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .myth-card.wrong .label { color: #c0392b; }
+    .myth-card.right .label { color: #27ae60; }
+    .myth-card .text { font-size: 15px; line-height: 1.5; }
+
+    /* STEPS */
+    .steps { display: flex; flex-direction: column; gap: 28px; }
+    .step {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid #e8e8f0;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 24px;
+      border-bottom: 1px solid #f0f0f8;
+    }
+    .step-number {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #e94560;
+      color: white;
+      font-weight: 700;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-title { font-size: 18px; font-weight: 700; }
+    .step-time {
+      margin-left: auto;
+      font-size: 13px;
+      color: #888;
+      background: #f5f6fa;
+      border-radius: 6px;
+      padding: 4px 10px;
+    }
+    .step-body { padding: 20px 24px; }
+    .step-body p { color: #555; margin-bottom: 16px; }
+
+    /* PROMPT BOX */
+    .prompt-box {
+      background: #1a1a2e;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 16px 0;
+      position: relative;
+    }
+    .prompt-box .prompt-label {
+      font-size: 11px;
+      color: #7f8ea3;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+    .prompt-box .prompt-text {
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      color: #e0e0f0;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+    .prompt-box .prompt-text .placeholder {
+      color: #e94560;
+      font-style: italic;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 6px;
+      color: white;
+      font-size: 12px;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .copy-btn:hover { background: rgba(255,255,255,0.2); }
+
+    /* TIP BOX */
+    .tip {
+      background: #fff8e1;
+      border-left: 4px solid #f39c12;
+      border-radius: 0 8px 8px 0;
+      padding: 14px 18px;
+      margin: 16px 0;
+      font-size: 15px;
+      color: #5d4037;
+    }
+    .tip strong { color: #e67e22; }
+
+    /* WHAT AI IS */
+    .analogy-box {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid #e8e8f0;
+      padding: 28px;
+      margin-bottom: 8px;
+    }
+    .analogy-box p { color: #444; margin-bottom: 12px; }
+    .analogy-box p:last-child { margin-bottom: 0; }
+
+    /* NEXT STEPS */
+    .next-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .next-card {
+      background: white;
+      border-radius: 12px;
+      padding: 22px;
+      border: 1px solid #e8e8f0;
+      text-align: center;
+    }
+    .next-card .icon { font-size: 32px; margin-bottom: 12px; }
+    .next-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .next-card p { font-size: 14px; color: #666; }
+
+    /* FOOTER */
+    footer {
+      background: #1a1a2e;
+      color: rgba(255,255,255,0.6);
+      text-align: center;
+      padding: 28px 20px;
+      font-size: 14px;
+    }
+
+    /* UTILITIES */
+    .highlight { color: #e94560; font-weight: 700; }
+    .divider {
+      height: 1px;
+      background: #e8e8f0;
+      margin: 40px 0 0;
+    }
+
+    @media (max-width: 600px) {
+      .hero { padding: 40px 16px 36px; }
+      .step-header { flex-wrap: wrap; }
+      .step-time { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="badge">⏱ Průvodce pro začátečníky</div>
+  <h1>Jak začít s AI<br><span>za 15 minut</span></h1>
+  <p>Bez technického vzdělání. Bez instalace. Jen ty, prohlížeč a jeden úkol z práce.</p>
+  <div class="time-tag">
+    ⏱ 15 minut • 3 konkrétní cvičení • výsledek, který použiješ hned
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="container">
+
+  <!-- CO JE AI -->
+  <section>
+    <div class="section-label">Než začneme</div>
+    <h2>Co vlastně AI je — a co není</h2>
+    <p class="section-intro">Pár věcí, které lidi od AI odrazují, i když by jim mohla pomoct každý den.</p>
+
+    <div class="myth-grid">
+      <div class="myth-card wrong">
+        <div class="label">❌ Mýtus</div>
+        <div class="text">"AI je pro techniky a programátory."</div>
+      </div>
+      <div class="myth-card right">
+        <div class="label">✅ Realita</div>
+        <div class="text">Ovládáš ji písmeny — jako textovky. Žádný kód, žádná instalace.</div>
+      </div>
+      <div class="myth-card wrong">
+        <div class="label">❌ Mýtus</div>
+        <div class="text">"Výsledky AI jsou nespolehlivé."</div>
+      </div>
+      <div class="myth-card right">
+        <div class="label">✅ Realita</div>
+        <div class="text">Výstup vždy přečteš a upravíš. AI je asistent, ne automat.</div>
+      </div>
+      <div class="myth-card wrong">
+        <div class="label">❌ Mýtus</div>
+        <div class="text">"Já na to nemám čas se to učit."</div>
+      </div>
+      <div class="myth-card right">
+        <div class="label">✅ Realita</div>
+        <div class="text">Za 15 minut zvládneš první reálný výsledek. Učíš se praxí.</div>
+      </div>
+    </div>
+
+    <div class="analogy-box" style="margin-top:20px;">
+      <p><strong>Nejlepší přirovnání:</strong> AI je jako velmi chytrý kolega, který je dostupný 24/7, nikdy není unavený a umí pomoct s čímkoli textovým — emailem, shrnutím, překladem, nápadem. Ty mu zadáš úkol, on ti vrátí návrh. Ty ho upravíš.</p>
+      <p>Nepotřebuješ mu vysvětlovat kontext od nuly — popíšeš situaci přímo v textu. A pokud výsledek není dobrý, prostě řekneš "zkus to jinak" nebo upřesníš, co chceš.</p>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- CVIČENÍ -->
+  <section>
+    <div class="section-label">Praktická část</div>
+    <h2>3 cvičení za 15 minut</h2>
+    <p class="section-intro">Otevři <a href="https://claude.ai" target="_blank" style="color:#e94560;font-weight:600;">claude.ai</a>, <a href="https://chatgpt.com" target="_blank" style="color:#e94560;font-weight:600;">chatgpt.com</a>, <a href="https://gemini.google.com" target="_blank" style="color:#e94560;font-weight:600;">gemini.google.com</a> nebo Copilot — jakoukoliv chatovací AI v prohlížeči (zdarma, stačí se zaregistrovat) a postupuj podle kroků.</p>
+
+    <div class="steps">
+
+      <!-- STEP 1 -->
+      <div class="step">
+        <div class="step-header">
+          <div class="step-number">1</div>
+          <div class="step-title">Napiš email, který tě brzdí</div>
+          <div class="step-time">~4 min</div>
+        </div>
+        <div class="step-body">
+          <p>Vzpomeň si na email, který leží v rozepsaných, který ses chystala napsat, nebo na situaci, kde jsi nevěděla jak to formulovat. Popis stačí v pár větách — AI email napíše za tebe.</p>
+
+          <div class="prompt-box">
+            <div class="prompt-label">📋 Zkopíruj a doplň červené části</div>
+            <div class="prompt-text">Napiš mi profesionální email.
+
+Situace: <span class="placeholder">[Popiš co se stalo nebo co potřebuješ sdělit — klidně česky a neformálně]</span>
+
+Píšu to: <span class="placeholder">[kolegovi / zákazníkovi / nadřízenému]</span>
+
+Tón má být: <span class="placeholder">[přátelský / formální / stručný]</span>
+
+Email má být krátký a výstižný.</div>
+            <button class="copy-btn" onclick="copyPrompt(this)">Kopírovat</button>
+          </div>
+
+          <div class="tip">
+            <strong>💡 Tip:</strong> Výsledek nemusí být dokonalý. Přečti ho, oprav co nesedí, a pošli. Ušetříš 10 minut přemýšlení.
+          </div>
+
+          <p style="margin-bottom:0;"><strong>Co si všimni:</strong> AI napsala email rychleji než bys to stihla sama — a dala ti dobrý základ. To je přesně to, co AI umí nejlíp.</p>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step">
+        <div class="step-header">
+          <div class="step-number">2</div>
+          <div class="step-title">Shrň dlouhý text do 5 vět</div>
+          <div class="step-time">~5 min</div>
+        </div>
+        <div class="step-body">
+          <p>Máš dlouhý email, dokument nebo zápis ze schůzky, který nemáš čas celý číst? Vlož ho do AI a nechej ji udělat shrnutí.</p>
+
+          <div class="prompt-box">
+            <div class="prompt-label">📋 Zkopíruj, vlož svůj text a pošli</div>
+            <div class="prompt-text">Přečti si tento text a shrň ho do 5 odrážek. Každý bod má být jedna věta. Zvýrazni, co je nejdůležitější.
+
+TEXT:
+<span class="placeholder">[Vlož sem email, část dokumentu nebo zápisky — klidně i 2 stránky]</span></div>
+            <button class="copy-btn" onclick="copyPrompt(this)">Kopírovat</button>
+          </div>
+
+          <div class="tip">
+            <strong>💡 Variace:</strong> Pokud je to zápis ze schůzky, přidej na konec: <em>"A vypiš action items — co kdo má udělat."</em>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="step">
+        <div class="step-header">
+          <div class="step-number">3</div>
+          <div class="step-title">Zeptej se na cokoliv z práce</div>
+          <div class="step-time">~6 min</div>
+        </div>
+        <div class="step-body">
+          <p>AI není jen pro psaní. Je to i chytrý poradce — zeptej se ji na cokoliv, s čím si nevíš rady. Jak odpovědět na dotaz, jak něco formulovat, jak naplánovat schůzku.</p>
+
+          <div class="prompt-box">
+            <div class="prompt-label">📋 Příklady — zkopíruj a uprav</div>
+            <div class="prompt-text">Zákazník se mě ptal: "<span class="placeholder">[Vlož dotaz]</span>"
+Pomoz mi napsat odpověď — krátce, přátelsky a profesionálně.
+
+---
+
+Potřebuji připravit agendu pro schůzku na téma "<span class="placeholder">[téma]</span>".
+Schůzka trvá 60 minut. Kdo se zúčastní: <span class="placeholder">[kdo]</span>.
+Cíl schůzky: <span class="placeholder">[co chceme rozhodnout nebo probrat]</span>.
+
+---
+
+Nevím jak napsat tohle česky profesionálně: "<span class="placeholder">[Napiš neformálně nebo anglicky co chceš říct]</span>"</div>
+            <button class="copy-btn" onclick="copyPrompt(this)">Kopírovat</button>
+          </div>
+
+          <div class="tip">
+            <strong>💡 Zlaté pravidlo:</strong> Čím víc kontextu dáš, tím lepší výsledek dostaneš. Popis situace v pár větách = mnohem lepší výstup.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- KDE TO FUNGUJE NEJLIP -->
+  <section>
+    <div class="section-label">Inspirace</div>
+    <h2>Na co AI v práci funguje nejlíp</h2>
+    <p class="section-intro">Nemusíš vymýšlet — tohle používají kolegové každý den.</p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">
+      <div style="background:white;border-radius:12px;border:1px solid #e8e8f0;padding:20px;">
+        <div style="font-size:26px;margin-bottom:10px;">✉️</div>
+        <div style="font-weight:700;margin-bottom:8px;">E-maily</div>
+        <ul style="color:#555;font-size:14px;padding-left:18px;line-height:1.8;">
+          <li>Drafting emailu ze zápisku</li>
+          <li>Přeformulování tónu</li>
+          <li>Překlad do angličtiny</li>
+          <li>Zkrácení příliš dlouhého emailu</li>
+        </ul>
+      </div>
+      <div style="background:white;border-radius:12px;border:1px solid #e8e8f0;padding:20px;">
+        <div style="font-size:26px;margin-bottom:10px;">📝</div>
+        <div style="font-weight:700;margin-bottom:8px;">Dokumenty</div>
+        <ul style="color:#555;font-size:14px;padding-left:18px;line-height:1.8;">
+          <li>Shrnutí dlouhého textu</li>
+          <li>Zápis ze schůzky</li>
+          <li>Příprava agendy</li>
+          <li>Upravení dokumentu pro jiné publikum</li>
+        </ul>
+      </div>
+      <div style="background:white;border-radius:12px;border:1px solid #e8e8f0;padding:20px;">
+        <div style="font-size:26px;margin-bottom:10px;">💡</div>
+        <div style="font-weight:700;margin-bottom:8px;">Nápady & poradce</div>
+        <ul style="color:#555;font-size:14px;padding-left:18px;line-height:1.8;">
+          <li>Nápady jak odpovědět na dotaz</li>
+          <li>Jak formulovat zpětnou vazbu</li>
+          <li>Příprava otázek na pohovor</li>
+          <li>Checklist pro projekt</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- CO DÁL -->
+  <section>
+    <div class="section-label">Po 15 minutách</div>
+    <h2>Kam dál?</h2>
+    <p class="section-intro">Zvládla jsi první 3 cvičení? Skvěle. Tady jsou tipy, jak pokračovat.</p>
+
+    <div class="next-grid">
+      <div class="next-card">
+        <div class="icon">🔁</div>
+        <h3>Opakuj v reálné práci</h3>
+        <p>Příští týden zkus AI použít na jeden skutečný úkol — ne cvičně, ale naostro.</p>
+      </div>
+      <div class="next-card">
+        <div class="icon">📚</div>
+        <h3>Prozkoumej sadu promptů</h3>
+        <p>Máme připravenou sadu hotových promptů pro tvoji práci. Stačí doplnit a použít.</p>
+      </div>
+      <div class="next-card">
+        <div class="icon">🙋</div>
+        <h3>Zeptej se kolegy</h3>
+        <p>Ve firmě jsou lidé, kteří AI už používají a rádi pomůžou. Neboj se zeptat.</p>
+      </div>
+      <div class="next-card">
+        <div class="icon">🏆</div>
+        <h3>Sdílej co fungovalo</h3>
+        <p>Fungující prompt nebo usecase? Řekni o tom ostatním — pomůže jim to taky.</p>
+      </div>
+    </div>
+
+    <div class="tip" style="margin-top:28px;font-size:16px;">
+      <strong>Důležité:</strong> AI výstup vždy přečti a zkontroluj. Je to asistent — ty jsi stále ten, kdo rozhoduje. AI se může mýlit nebo vymýšlet — hlavně u faktů. Na texty, drafty a organizaci je ale spolehlivá.
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- SLOVNÍČEK -->
+  <section style="padding-bottom:60px;">
+    <div class="section-label">Slovníček</div>
+    <h2>Základní pojmy</h2>
+    <p class="section-intro">Pojmy, na které narazíš nejčastěji.</p>
+
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="background:white;border-radius:12px;border:1px solid #e8e8f0;padding:20px 24px;display:flex;gap:20px;align-items:baseline;">
+        <div style="min-width:110px;font-weight:700;color:#1a1a2e;">Prompt</div>
+        <div style="color:#555;font-size:15px;">Text, který napíšeš AI jako zadání nebo otázku.</div>
+      </div>
+      <div style="background:white;border-radius:12px;border:1px solid #e8e8f0;padding:20px 24px;display:flex;gap:20px;align-items:baseline;">
+        <div style="min-width:110px;font-weight:700;color:#1a1a2e;">Chatovací AI</div>
+        <div style="color:#555;font-size:15px;">Online nástroj, kterému napíšeš zadání nebo otázku a on ti odpoví (Claude, ChatGPT, Gemini…).</div>
+      </div>
+      <div style="background:white;border-radius:12px;border:1px solid #e8e8f0;padding:20px 24px;display:flex;gap:20px;align-items:baseline;">
+        <div style="min-width:110px;font-weight:700;color:#1a1a2e;">Kontext</div>
+        <div style="color:#555;font-size:15px;">Informace, které AI dáš navíc k zadání (o produktu, o sobě, o tónu v jakém píšeš apod.); čím víc relevantního kontextu, tím lepší výsledek.</div>
+      </div>
+      <div style="background:white;border-radius:12px;border:1px solid #e8e8f0;padding:20px 24px;display:flex;gap:20px;align-items:baseline;">
+        <div style="min-width:110px;font-weight:700;color:#1a1a2e;">Halucinace</div>
+        <div style="color:#555;font-size:15px;">Když si AI něco vymyslí a prezentuje to jako fakt — proto vždy výstup zkontroluj.</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>Připraveno interně pro zaměstnance T-MAPY &nbsp;·&nbsp; Máš otázku? Ozvi se Dominiku Reichlovi (DoRe)</p>
+</footer>
+
+<script>
+  function copyPrompt(btn) {
+    const box = btn.closest('.prompt-box');
+    const text = box.querySelector('.prompt-text').innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = '✓ Zkopírováno';
+      btn.style.background = 'rgba(39,174,96,0.3)';
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.style.background = '';
+      }, 2000);
+    }).catch(() => {
+      // fallback
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      btn.textContent = '✓ Zkopírováno';
+      setTimeout(() => { btn.textContent = 'Kopírovat'; }, 2000);
+    });
+  }
+</script>
+
+</body>
+</html>

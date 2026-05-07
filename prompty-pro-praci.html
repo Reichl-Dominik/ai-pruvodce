@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prompty pro každodenní práci — T-MAPY</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f5f6fa;
+      color: #1a1a2e;
+      line-height: 1.7;
+    }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+      color: white;
+      padding: 52px 24px 44px;
+      text-align: center;
+    }
+    .hero .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(24px, 4vw, 40px);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+    .hero h1 span { color: #e94560; }
+    .hero p {
+      font-size: 16px;
+      opacity: 0.85;
+      max-width: 520px;
+      margin: 0 auto 28px;
+    }
+    .hero .how-to {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .step-badge {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 14px;
+    }
+    .step-badge strong { color: #e94560; }
+
+    /* NAV */
+    .cat-nav {
+      background: white;
+      border-bottom: 1px solid #e8e8f0;
+      padding: 0 20px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .cat-nav::-webkit-scrollbar { display: none; }
+    .cat-nav a {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #666;
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .cat-nav a:hover { color: #1a1a2e; border-bottom-color: #e94560; }
+
+    /* LAYOUT */
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* CATEGORY SECTION */
+    .category {
+      padding: 44px 0 0;
+    }
+    .category:last-of-type { padding-bottom: 60px; }
+
+    .cat-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .cat-icon {
+      font-size: 28px;
+      line-height: 1;
+    }
+    .cat-title {
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .cat-count {
+      margin-left: auto;
+      font-size: 13px;
+      color: #999;
+      background: #f0f0f8;
+      border-radius: 20px;
+      padding: 3px 10px;
+    }
+
+    /* PROMPT CARD */
+    .prompt-cards { display: flex; flex-direction: column; gap: 16px; }
+
+    .prompt-card {
+      background: white;
+      border-radius: 14px;
+      border: 1px solid #e8e8f0;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 20px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s;
+    }
+    .card-header:hover { background: #fafafa; }
+    .card-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: #f0f0f8;
+      color: #1a1a2e;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .card-title { font-size: 16px; font-weight: 600; flex: 1; }
+    .card-toggle {
+      font-size: 18px;
+      color: #aaa;
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+    .card-toggle.open { transform: rotate(180deg); }
+
+    .card-body {
+      display: none;
+      padding: 0 20px 20px;
+    }
+    .card-body.open { display: block; }
+
+    /* PROMPT BOX */
+    .prompt-box {
+      background: #1a1a2e;
+      border-radius: 10px;
+      padding: 18px 18px 14px;
+      position: relative;
+    }
+    .prompt-box .prompt-label {
+      font-size: 11px;
+      color: #7f8ea3;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+    .prompt-text {
+      font-family: 'Courier New', monospace;
+      font-size: 13.5px;
+      color: #e0e0f0;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .ph { color: #f4a261; font-style: italic; }
+
+    .copy-btn {
+      display: block;
+      margin-top: 12px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 6px;
+      color: white;
+      font-size: 13px;
+      padding: 7px 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+      width: 100%;
+    }
+    .copy-btn:hover { background: rgba(255,255,255,0.18); }
+    .copy-btn.copied { background: rgba(39,174,96,0.3); border-color: rgba(39,174,96,0.5); }
+
+    /* HOW TO */
+    .how-section {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid #e8e8f0;
+      padding: 28px;
+      margin: 44px 0 0;
+    }
+    .how-section h2 { font-size: 20px; font-weight: 700; margin-bottom: 18px; }
+    .how-steps { display: flex; flex-direction: column; gap: 10px; }
+    .how-step {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .how-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #e94560;
+      color: white;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .how-text { font-size: 15px; color: #444; }
+    .how-text strong { color: #1a1a2e; }
+
+    .tip {
+      background: #fff8e1;
+      border-left: 4px solid #f39c12;
+      border-radius: 0 8px 8px 0;
+      padding: 12px 16px;
+      margin-top: 18px;
+      font-size: 14px;
+      color: #5d4037;
+    }
+
+    /* FOOTER */
+    footer {
+      background: #1a1a2e;
+      color: rgba(255,255,255,0.6);
+      text-align: center;
+      padding: 28px 20px;
+      font-size: 14px;
+      margin-top: 60px;
+    }
+
+    @media (max-width: 600px) {
+      .hero { padding: 36px 16px 32px; }
+      .cat-nav a { padding: 12px 12px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="badge">📋 18 připravených promptů · 4 kategorie</div>
+  <h1>Prompty pro<br><span>každodenní práci</span></h1>
+  <p>Hotové šablony — zkopíruj, doplň oranžové části a vlož do AI. Výsledek máš za 30 sekund.</p>
+  <div class="how-to">
+    <div class="step-badge"><strong>1.</strong> Vyber prompt</div>
+    <div class="step-badge"><strong>2.</strong> Zkopíruj</div>
+    <div class="step-badge"><strong>3.</strong> Doplň <span style="color:#f4a261;">oranžové části</span></div>
+    <div class="step-badge"><strong>4.</strong> Vlož do AI a odešli</div>
+  </div>
+</div>
+
+<!-- NAVIGACE -->
+<nav class="cat-nav">
+  <a href="#emaily">✉️ E-maily</a>
+  <a href="#dokumenty">📝 Dokumenty</a>
+  <a href="#obchod">🤝 Obchodní podpora</a>
+  <a href="#ruzne">💡 Různé</a>
+</nav>
+
+<div class="container">
+
+  <!-- E-MAILY -->
+  <section class="category" id="emaily">
+    <div class="cat-header">
+      <div class="cat-icon">✉️</div>
+      <div class="cat-title">E-maily a komunikace</div>
+      <div class="cat-count">6 promptů</div>
+    </div>
+    <div class="prompt-cards">
+
+      <div class="prompt-card">
+        <div class="card-header" onclick="toggle(this)">
+          <div class="card-num">1</div>
+          <div class="card-title">Napsat email z bodů / zápisku</div>
+          <div class="card-toggle">›</div>
+        </div>
+        <div class="card-body">
+          <div class="prompt-box">
+            <div class="prompt-label">📋 Zkopíruj a doplň oranžové části</div>
+            <div class="prompt-text">Napiš profesionální email na základě těchto bodů:
+
+Komu píšu: <span class="ph">[zákazníkovi / kolegovi / obchodnímu partnerovi]</span>
+Téma: <span class="ph">[o čem email je]</span>
+Co chci sdělit: <span class="ph">[napiš neformálně, klidně v odrážkách]</span>
+Tón: <span class="ph">[formální / přátelský / stručný]</span>
+
+Email má být krátký a výstižný.</div>
+            <button class="copy-btn" onclick="copyPrompt(this)">Zkopírovat prompt</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="card-header" onclick="toggle(this)">
+          <div class="card-num">2</div>
+          <div class="card-title">Zlepšit text emailu</div>
+          <div class="card-toggle">›</div>
+        </div>
+        <div class="card-body">
+          <div class="prompt-box">
+            <div class="prompt-label">📋 Zkopíruj a doplň oranžové části</div>
+            <div class="prompt-text">Oprav a vylepši tento email. Zachovej smysl, ale:
+- Oprav gramatické chyby
+- Zlepši plynulost textu
+- Zkrať ho pokud je zbytečně dlouhý
+- Zachovej <span class="ph">[formální / přátelský]</span> tón
+
+EMAIL:
+<span class="ph">[vlož svůj email]</span></div>
+            <button class="copy-btn" onclick="copyPrompt(this)">Zkopírovat prompt</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="card-header" onclick="toggle(this)">
+          <div class="card-num">3</div>
+          <div class="card-title">Přeložit email do angličtiny</div>
+          <div class="card-toggle">›</div>
+        </div>
+        <div class="card-body">
+          <div class="prompt-box">
+            <div class="prompt-label">📋 Zkopíruj a doplň oranžové části</div>
+            <div class="prompt-text">Přelož tento email do angličtiny. Zachovej profesionální tón a přirozený styl.
+
+EMAIL:
+<span class="ph">[vlož email]</span></div>
+            <button class="copy-btn" onclick="copyPrompt(this)">Zkopírovat prompt</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="card-header" onclick="toggle(this)">
+          <div class="card-num">4</div>
+          <div class="card-title">Napsat omluvu nebo odložení schůzky</div>
+          <div class="card-toggle">›</div>
+        </div>
+        <div class="card-body">
+          <div class="prompt-box">
+            <div class="prompt-label">📋 Zkopíruj a doplň oranžové části</div>
+            <div class="prompt-text">Napiš email s omluvou za odložení schůzky.
+
+Situace: <span class="ph">[co se stalo / proč odkládáme]</span>
+Komu píšu: <span class="ph">[zákazník / kolega]</span>
+Nový termín: <span class="ph">[nový datum nebo "navrhnu alternativu"]</span>
+Tón: omluvný, ale profesionální</div>
+            <button class="copy-btn" onclick="copyPrompt(this)">Zkopírovat prompt</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="card-header" onclick="toggle(this)">
+          <div class="card-num">5</div>
+          <div class="card-title">Odpovědět na dotaz zákazníka / kolegy</div>
+          <div class="card-toggle">›</div>
+        </div>
+        <div class="card-body">
+          <div class="prompt-box">
+            <div class="prompt-label">📋 Zkopíruj a doplň oranžové části</div>
+            <div class="prompt-text">Zákazník (nebo kolega) se ptal:
+"<span class="ph">[vlož dotaz nebo přepiš co chtěl]</span>"
+
+Napiš mi draft odpovědi. Odpověď má být:
+- Krátká a jasná
+- Přátelská ale profesionální
+- Odpovídej na otázku přímo, bez zbytečného úvodu
+
+Kontext: <span class="ph">[přidej pokud je potřeba — co nabízíme, o jakém produktu jde apod.]</span></div>
+            <button class="copy-btn" onclick="copyPrompt(this)">Zkopírovat prompt</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="card-header" onclick="toggle(this)">
+          <div class="card-num">6</div>
+          <div class="card-title">Hromadný email / informační sdělení</div>
+          <div class="card-toggle">›</div>
+        </div>
+        <div class="card-body">
+          <div class="prompt-box">
+            <div class="prompt-label">📋 Zkopíruj a doplň oranžové části</div>
+            <div class="prompt-text">Napiš hromadný email pro <span class="ph">[zaměstnance / zákazníky / obchodní partnery]</span>.
+
+Téma: <span class="ph">[co oznamujeme nebo informujeme]</span>
+Klíčové body: <span class="ph">[co musí email obsahovat]</span>
+Tón: <span class="ph">[interní / formální / přátelský]</span>
+
+Email nesmí být příliš dlouhý — max 3 odstavce.</div>
+            <button class="copy-btn" onclick="copyPrompt(this)">Zkopírovat prompt</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- DOKUMENTY -->
+  <section class="category" id="dokumenty">
+    <div class="cat-header">
+      <div class="cat-icon">📝</div>
+      <div class="cat-title">Dokumenty a podklady</div>
+      <div class="cat-count">5 promptů</div>
+    </div>
+    <div class="prompt-cards">
+
+      <div class="prompt-card">
+        <div class="card-header" onclick="toggle(this)">
+          <div class="card-num">7</div>
+          <div class="card-title">Shrnutí dlouhého dokumentu / emailu</div>
+          <div class="card-toggle">›</div>
+        </div>
+        <div class="card-body">
+          <div class="prompt-box">
+            <div class="prompt-label">📋 Zkopíruj a doplň oranžové části</div>
+            <div class="prompt-text">Přečti si tento text a shrň ho do 5 odrážek. Každý bod jedna věta. Zvýrazni co je nejdůležitější.
+
+TEXT:
+<span class="ph">[vlož email, dokument nebo zápisky]</span></div>
+            <button class="copy-btn" onclick="copyPrompt(this)">Zkopírovat prompt</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="card-header" onclick="toggle(this)">
+          <div class="card-num">8</div>
+          <div class="card-title">Zápis ze schůzky</div>
+          <div class="card-toggle">›</div>
+        </div>
+        <div class="card-body">
+          <div class="prompt-box">
+            <div class="prompt-label">📋 Zkopíruj a doplň oranžové části</div>
+            <div class="prompt-text">Tady jsou zápisky ze schůzky. Zpracuj je takto:
+1. Krátké shrnutí schůzky (3–4 věty)
+2. Klíčová rozhodnutí
+3. Klíčové body (co kdo má udělat a do kdy)
+
+ZÁPISKY:
+<span class="ph">[vlož zápisky nebo přepis]</span></div>
+            <button class="copy-btn" onclick="copyPrompt(this)">Zkopírovat prompt</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="card-header" onclick="toggle(this)">
+          <div class="card-num">9</div>
+          <div class="card-title">Příprava agendy schůzky</div>
+          <div class="card-toggle">›</div>
+        </div>
+        <div class="card-body">
+          <div class="prompt-box">
+            <div class="prompt-label">📋 Zkopíruj a doplň oranžové části</div>
+            <div class="prompt-text">Připrav agendu pro schůzku.
+
+Téma schůzky: <span class="ph">[téma]</span>
+Délka: <span class="ph">[30 / 60 / 90 minut]</span>
+Účastníci: <span class="ph">[kdo se zúčastní a v jakých rolích]</span>
+Cíl schůzky: <span class="ph">[co chceme rozhodnout nebo dosáhnout]</span>
+Specifické body k probrání: <span class="ph">[vlož pokud víš]</span>
+
+Agenda má mít jasnou strukturu s odhadovanými časy.</div>
+            <button class="copy-btn" onclick="copyPrompt(this)">Zkopírovat prompt</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="card-header" onclick="toggle(this)">
+          <div class="card-num">10</div>
+          <div class="card-title">Připravit podklad / osnovu prezentace</div>
+          <div class="card-toggle">›</div>
+        </div>
+        <div class="card-body">
+          <div class="prompt-box">
+            <div class="prompt-label">📋 Zkopíruj a doplň oranžové části</div>
+            <div class="prompt-text">Připrav podklad / osnovu prezentace na téma: <span class="ph">[téma]</span>
+
+Určeno pro: <span class="ph">[kdo to bude číst — ředitel, klienti, tým]</span>
+Délka: <span class="ph">[počet slidů nebo stran]</span>
+Klíčová sdělení: <span class="ph">[co mají odejít s pocitem / znalostí]</span>
+
+Výstup: osnova s nadpisy sekcí a 2–3 odrážkami ke každé sekci.</div>
+            <button class="copy-btn" onclick="copyPrompt(this)">Zkopírovat prompt</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="card-header" onclick="toggle(this)">
+          <div class="card-num">11</div>
+          <div class="card-title">Vytvořit checklist pro projekt nebo úkol</div>
+          <div class="card-toggle">›</div>
+        </div>
+        <div class="card-body">
+          <div class="prompt-box">
+            <div class="prompt-label">📋 Zkopíruj a doplň oranžové části</div>
+            <div class="prompt-text">Vytvoř checklist pro <span class="ph">[co připravujeme / organizujeme]</span>.
+
+Kontext: <span class="ph">[popis situace]</span>
+Fáze: <span class="ph">[příprava / průběh / follow-up]</span>
+
+Checklist má být praktický — věci, na které nesmíme zapomenout.</div>
+            <button class="copy-btn" onclick="copyPrompt(this)">Zkopírovat prompt</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- OBCHODNÍ PODPORA -->
+  <section class="category" id="obchod">
+    <div class="cat-header">
+      <div class="cat-icon">🤝</div>
+      <div class="cat-title">Obchodní podpora</div>
+      <div class="cat-count">4 prompty</div>
+    </div>
+    <div class="prompt-cards">
+
+      <div class="prompt-card">
+        <div class="card-header" onclick="toggle(this)">
+          <div class="card-num">12</div>
+          <div class="card-title">Follow-up email po obchodní schůzce</div>
+          <div class="card-toggle">›</div>
+        </div>
+        <div class="card-body">
+          <div class="prompt-box">
+            <div class="prompt-label">📋 Zkopíruj a doplň oranžové části</div>
+            <div class="prompt-text">Napiš follow-up email po obchodní schůzce se zákazníkem.
+
+Co jsme na schůzce řešili: <span class="ph">[hlavní body]</span>
+Co zákazníka zajímalo: <span class="ph">[co ho zaujalo]</span>
+Další krok: <span class="ph">[co navrhujeme / co bude dál]</span>
+Tón: profesionální, vstřícný, bez přílišného tlaku</div>
+            <button class="copy-btn" onclick="copyPrompt(this)">Zkopírovat prompt</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="card-header" onclick="toggle(this)">
+          <div class="card-num">13</div>
+          <div class="card-title">Odpověď na námitku zákazníka</div>
+          <div class="card-toggle">›</div>
+        </div>
+        <div class="card-body">
+          <div class="prompt-box">
+            <div class="prompt-label">📋 Zkopíruj a doplň oranžové části</div>
+            <div class="prompt-text">Zákazník říká: "<span class="ph">[vlož námitku nebo výhradu]</span>"
+
+Pomoz mi napsat odpověď, která:
+- Bere námitku vážně
+- Vysvětluje naši pozici nebo řešení
+- Nezní defenzivně
+- Je krátká — max 3–4 věty
+
+Kontext o nás / produktu: <span class="ph">[přidej pokud je potřeba]</span></div>
+            <button class="copy-btn" onclick="copyPrompt(this)">Zkopírovat prompt</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="card-header" onclick="toggle(this)">
+          <div class="card-num">14</div>
+          <div class="card-title">Shrnutí obchodní schůzky pro ředitele</div>
+          <div class="card-toggle">›</div>
+        </div>
+        <div class="card-body">
+          <div class="prompt-box">
+            <div class="prompt-label">📋 Zkopíruj a doplň oranžové části</div>
+            <div class="prompt-text">Ze zápisků obchodní schůzky vytvoř stručné shrnutí pro obchodního ředitele.
+
+Zápisky:
+<span class="ph">[vlož zápisky]</span>
+
+Shrnutí má obsahovat:
+- Zákazník: jméno / firma
+- Co řešili
+- Zájem zákazníka (vysoký / střední / nízký) a proč
+- Dohodnutý další krok
+- Rizika nebo otevřené otázky</div>
+            <button class="copy-btn" onclick="copyPrompt(this)">Zkopírovat prompt</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="card-header" onclick="toggle(this)">
+          <div class="card-num">15</div>
+          <div class="card-title">Příprava podkladů pro obchodníka před schůzkou</div>
+          <div class="card-toggle">›</div>
+        </div>
+        <div class="card-body">
+          <div class="prompt-box">
+            <div class="prompt-label">📋 Zkopíruj a doplň oranžové části</div>
+            <div class="prompt-text">Obchodník jde na schůzku s <span class="ph">[zákazníkem / typem zákazníka]</span>.
+
+Co víme o zákazníkovi: <span class="ph">[vlož co víme]</span>
+Co chceme zákazníkovi nabídnout: <span class="ph">[produkt / služba]</span>
+Cíl schůzky: <span class="ph">[co chceme dosáhnout]</span>
+
+Připrav:
+1. Klíčové otázky, které by obchodník měl zákazníkovi položit
+2. Argumenty proč je naše řešení pro zákazníka přínosné
+3. Možné námitky a jak na ně odpovědět</div>
+            <button class="copy-btn" onclick="copyPrompt(this)">Zkopírovat prompt</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- RŮZNÉ -->
+  <section class="category" id="ruzne">
+    <div class="cat-header">
+      <div class="cat-icon">💡</div>
+      <div class="cat-title">Různé — každodenní use cases</div>
+      <div class="cat-count">3 prompty</div>
+    </div>
+    <div class="prompt-cards">
+
+      <div class="prompt-card">
+        <div class="card-header" onclick="toggle(this)">
+          <div class="card-num">16</div>
+          <div class="card-title">Jak napsat něco profesionálně</div>
+          <div class="card-toggle">›</div>
+        </div>
+        <div class="card-body">
+          <div class="prompt-box">
+            <div class="prompt-label">📋 Zkopíruj a doplň oranžové části</div>
+            <div class="prompt-text">Chci napsat toto: "<span class="ph">[napiš neformálně, česky, i špatně — nevadí]</span>"
+
+Přeformuluj to profesionálně a gramaticky správně. Zachovej smysl.
+Tón: <span class="ph">[formální / přátelský]</span></div>
+            <button class="copy-btn" onclick="copyPrompt(this)">Zkopírovat prompt</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="card-header" onclick="toggle(this)">
+          <div class="card-num">17</div>
+          <div class="card-title">Brainstorming nápadů</div>
+          <div class="card-toggle">›</div>
+        </div>
+        <div class="card-body">
+          <div class="prompt-box">
+            <div class="prompt-label">📋 Zkopíruj a doplň oranžové části</div>
+            <div class="prompt-text">Potřebuji nápady na: <span class="ph">[co řeším]</span>
+
+Kontext: <span class="ph">[popis situace, co hledám]</span>
+
+Navrhni 5–8 konkrétních nápadů. Buď praktický.</div>
+            <button class="copy-btn" onclick="copyPrompt(this)">Zkopírovat prompt</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="card-header" onclick="toggle(this)">
+          <div class="card-num">18</div>
+          <div class="card-title">Příprava otázek na schůzku nebo pohovor</div>
+          <div class="card-toggle">›</div>
+        </div>
+        <div class="card-body">
+          <div class="prompt-box">
+            <div class="prompt-label">📋 Zkopíruj a doplň oranžové části</div>
+            <div class="prompt-text">Připravuji se na <span class="ph">[pohovor s kandidátem / schůzku se zákazníkem / interní rozhovor]</span>.
+
+Téma/role: <span class="ph">[co bude schůzka o]</span>
+Co chci zjistit: <span class="ph">[co potřebuji vědět]</span>
+
+Navrhni 8–10 konkrétních otázek, které bych měla položit.</div>
+            <button class="copy-btn" onclick="copyPrompt(this)">Zkopírovat prompt</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- JAK POUŽÍVAT -->
+  <div class="how-section">
+    <h2>🚀 Jak prompty používat</h2>
+    <div class="how-steps">
+      <div class="how-step">
+        <div class="how-num">1</div>
+        <div class="how-text"><strong>Vyber</strong> prompt, který se hodí na tvůj úkol</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">2</div>
+        <div class="how-text"><strong>Zkopíruj</strong> ho tlačítkem a vlož do Claude, ChatGPT nebo Gemini</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">3</div>
+        <div class="how-text"><strong>Doplň</strong> oranžové části — klidně neformálně, AI to pochopí</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">4</div>
+        <div class="how-text"><strong>Přečti</strong> výsledek a uprav co nesedí — je to tvůj text, AI ti jen pomohla</div>
+      </div>
+    </div>
+    <div class="tip">
+      💡 <strong>Nefunguje to?</strong> Přidej: <em>"Zkus to jinak — [co chceš změnit]"</em> a pošli znovu. Nebo přidej víc kontextu o situaci.
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>Připraveno pro T-MAPY &nbsp;·&nbsp; Máš nápad na další prompt nebo otázku? Ozvi se Dominiku Reichlovi (DoRe)</p>
+</footer>
+
+<script>
+  function toggle(header) {
+    const body = header.nextElementSibling;
+    const icon = header.querySelector('.card-toggle');
+    const isOpen = body.classList.contains('open');
+    body.classList.toggle('open', !isOpen);
+    icon.classList.toggle('open', !isOpen);
+  }
+
+  function copyPrompt(btn) {
+    const box = btn.closest('.prompt-box');
+    // Get text content without the label
+    const promptEl = box.querySelector('.prompt-text');
+    const text = promptEl.innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '✓ Zkopírováno!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Zkopírovat prompt';
+        btn.classList.remove('copied');
+      }, 2000);
+    }).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      btn.textContent = '✓ Zkopírováno!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Zkopírovat prompt';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+</script>
+
+</body>
+</html>
